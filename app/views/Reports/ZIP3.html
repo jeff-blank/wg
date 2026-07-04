@@ -1,0 +1,35 @@
+{{set . "title" "WG Utils 2.0: ZIP3 Stats"}}
+{{template "header.html" .}}
+
+<h1 id="h1">ZIP3 Stats</h1>
+
+
+<table id="main" class="brkTable">
+  <tr>
+    <td id="states">
+      <table class="bordered" id="t_stateHead">
+        <tr>
+          <th class="bordered">#</th>
+          <th class="bordered">State</th>
+          <th class="bordered">ZIP3s</th>
+        </tr>
+      </table>
+      <div clas="scrollable bordered" id="d_stateZIP3">
+        <table id="t_stateBody">
+        {{ range $i, $val := .data }}
+          <tr>
+            <td class="bordered aright c_stateRank" id="c_US_{{$val.Label}}_rank">{{len (printf "x%*s" $i "")}}.</td>
+            <td class="bordered c_state" id="c_US_{{$val.Label}}"><a href="#" class="brklnk" id="US_{{$val.Label}}">{{$val.Label}}</a></td>
+            <td class="bordered aright c_stateHits" id="c_US_{{$val.Label}}_hits">{{$val.Count}}/{{$val.Total}}</td>
+          </tr>
+        {{ end }}
+        </table>
+    </td>
+  </tr>
+</table>
+
+
+<script src="/public/js/scrollBar.js"></script>
+<script src="/public/js/tableWidth.js"></script>
+
+{{template "footer.html" .}}

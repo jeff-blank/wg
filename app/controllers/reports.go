@@ -28,6 +28,7 @@ func (c Reports) Index() revel.Result {
 	links["last50"] = routes.Reports.Last50Counts()
 	links["topCounties"] = routes.Reports.TopCounties()
 	links["centuryClub"] = routes.Reports.CenturyClub()
+	links["ZIP3"] = routes.Reports.ZIP3()
 	return c.Render(links)
 }
 
@@ -275,6 +276,15 @@ func (c Reports) CenturyClub() revel.Result {
 	if err != nil {
 		return c.RenderError(err)
 	}
+	return c.Render(data)
+}
+
+func (c Reports) ZIP3() revel.Result {
+	data, err := util.GetZIP3ByState()
+	if err != nil {
+		return c.RenderError(err)
+	}
+	revel.AppLog.Debugf("%#v", data)
 	return c.Render(data)
 }
 

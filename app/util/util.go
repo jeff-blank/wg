@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"sort"
 	s "strings"
 	"time"
 
@@ -19,8 +20,7 @@ const (
 		from
 			%s
 		order by
-			%s
-	`
+			%s`
 
 	Q_HOME_REGION = `
 		select
@@ -30,8 +30,7 @@ const (
 			residences r
 		where
 			r.label = '_all' and
-			r.home = cm.id
-	`
+			r.home = cm.id`
 
 	Q_RESLIST = `
 		select
@@ -41,8 +40,7 @@ const (
 		where
 			label <> '_all'
 		order by
-			label
-	`
+			label`
 
 	Q_CURRENT_RESIDENCE = `
 		select
@@ -53,8 +51,30 @@ const (
 		where
 			ar.label = '_all' and
 			cr.label <> '_all' and
-			ar.home = cr.home
-	`
+			ar.home = cr.home`
+
+	Q_STATE_ZIP3_HIT = `
+		select state, count(1)
+		from zip3
+		where zip3 in
+			(select distinct substr(zip, 1, 3)
+			 from hits
+			 where country='US' and zip is not null and zip <> '')
+		group by state`
+
+	Q_STATE_ZIP3_TOTAL = `
+		select
+			state,
+			count(1)
+		from
+			zip3
+		where
+			state in
+				(select distinct cm.state
+				 from counties_master cm, hits h
+				 where h.county_id = cm.id)
+		group by
+			state`
 
 	DATE_LIST_LAYOUT  = `2006-01-02`
 	STATS_START_YEAR  = 2003
@@ -629,6 +649,61 @@ func countCutoff(rows *sql.Rows, cutoff int) ([]app.SimpleCount, error) {
 		}
 	}
 	return results, nil
+}
+
+func GetZIP3ByState() ([]app.SimpleCountTotal, error) {
+	var (
+		state string
+		count int
+	)
+
+	zip3HitCounts := make(map[string]int)
+	rows, err := app.DB.Query(Q_STATE_ZIP3_HIT)
+	if err != nil {
+		revel.AppLog.Errorf("read ZIP3 breakdown by state: %#v", err)
+		return nil, err
+	}
+	for rows.Next() {
+		err = rows.Scan(&state, &count)
+		if err != nil {
+			revel.AppLog.Errorf("read row from ZIP3 breakdown by state: %#v", err)
+			return nil, err
+		}
+		zip3HitCounts[state] = count
+	}
+
+	zip3TotalCounts := make(map[string]int)
+	rows, err = app.DB.Query(Q_STATE_ZIP3_TOTAL)
+	if err != nil {
+		revel.AppLog.Errorf("read ZIP3 breakdown by state: %#v", err)
+		return nil, err
+	}
+	for rows.Next() {
+		err = rows.Scan(&state, &count)
+		if err != nil {
+			revel.AppLog.Errorf("read row from ZIP3 breakdown by state: %#v", err)
+			return nil, err
+		}
+		zip3TotalCounts[state] = count
+	}
+
+	output := make([]app.SimpleCountTotal, 0)
+	for state, total := range zip3TotalCounts {
+		output = append(output, app.SimpleCountTotal{Label: state, Count: zip3HitCounts[state], Total: total})
+	}
+
+	sort.Slice(output, func(i, j int) bool {
+		if output[i].Count != output[j].Count {
+			return output[i].Count > output[j].Count
+		}
+		if output[i].Total != output[j].Total {
+			return output[i].Total < output[j].Total
+		}
+		return output[i].Label < output[j].Label
+	})
+
+	//output = append(output, app.SimpleCountTotal{Label: state, Count: count})
+	return output, nil
 }
 
 // vim:foldmethod=marker:

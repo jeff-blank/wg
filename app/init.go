@@ -132,6 +132,12 @@ type SimpleCount struct {
 	Count int
 }
 
+type SimpleCountTotal struct {
+	Label string
+	Count int
+	Total int
+}
+
 const (
 	SQL_ERR_NO_ROWS  = `sql: no rows in result set`
 	DATE_LAYOUT      = `2006-01-02`

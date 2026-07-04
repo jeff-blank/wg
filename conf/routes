@@ -22,6 +22,7 @@ GET     /reports/FirstHits                      Reports.FirstHits
 GET     /reports/Last50Counts                   Reports.Last50Counts
 GET     /reports/TopCounties                    Reports.TopCounties
 GET     /reports/CenturyClub                    Reports.CenturyClub
+GET     /reports/ZIP3                           Reports.ZIP3
 GET     /util/StatesProvinces                   Util.GetStatesProvinces
 GET     /util/GetHomeState                      Util.GetHomeState
 GET     /util/GetHomeCounty                     Util.GetHomeCounty
